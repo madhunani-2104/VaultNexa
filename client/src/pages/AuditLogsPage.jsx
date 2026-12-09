@@ -1,14 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import {
   ShieldCheck,
   ShieldAlert,
   RefreshCw,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { auditApi, extractErrorMessage } from "../lib/api";
 import { formatDateTime, truncateHash } from "../lib/format";
 import { useToast } from "../context/useToast";
+import { ActionBadge } from "../components/ActionBadge";
 
 const ACTIONS = [
   "",
@@ -30,6 +33,7 @@ export default function AuditLogsPage() {
     total: 0,
   });
   const [actionFilter, setActionFilter] = useState("");
+  const [expandedId, setExpandedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [verifying, setVerifying] = useState(false);
   const [chainStatus, setChainStatus] = useState(null);
@@ -107,13 +111,15 @@ export default function AuditLogsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
             Tamper-Evident Audit Trail
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Append-only security ledger linked by sequential SHA-256 hashes.
+          <p className="mt-1 text-sm text-[#64748B]">
+            Every security-sensitive action is recorded in a cryptographically
+            linked ledger.
           </p>
         </div>
 
@@ -121,7 +127,7 @@ export default function AuditLogsPage() {
           type="button"
           onClick={() => runVerification(true)}
           disabled={verifying}
-          className="inline-flex items-center gap-2 rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-800 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 disabled:opacity-50"
         >
           <RefreshCw
             className={`h-4 w-4 ${verifying ? "animate-spin" : ""}`}
@@ -130,41 +136,54 @@ export default function AuditLogsPage() {
         </button>
       </div>
 
-      {chainStatus && (
+      {/* Top Verification Card */}
+      {loading && !chainStatus ? (
+        <div className="h-24 animate-pulse rounded-xl border border-[#E2E8F0] bg-white" />
+      ) : chainStatus ? (
         <div
-          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${
+          className={`rounded-xl border p-5 ${
             chainStatus.valid
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-              : "border-rose-300 bg-rose-50 text-rose-900"
+              ? "border-emerald-200 bg-emerald-50/70 text-emerald-950"
+              : "border-rose-300 bg-rose-50 text-rose-950"
           }`}
         >
-          <div className="flex items-center gap-3">
-            {chainStatus.valid ? (
-              <ShieldCheck className="h-6 w-6 text-emerald-600" />
-            ) : (
-              <ShieldAlert className="h-6 w-6 text-rose-600" />
-            )}
-            <div>
-              <p className="text-sm font-bold">
-                {chainStatus.valid
-                  ? "Cryptographic Integrity: VALID"
-                  : `Integrity Violation Detected at Sequence #${chainStatus.brokenAtSequence}`}
-              </p>
-              <p className="text-xs opacity-85">
-                Verified {chainStatus.verifiedEntries} of{" "}
-                {chainStatus.totalEntries} ledger entries • Latest Hash:{" "}
-                <code className="font-mono">
-                  {truncateHash(chainStatus.latestHash, 10)}
-                </code>
-              </p>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              {chainStatus.valid ? (
+                <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-[#10B981]" />
+              ) : (
+                <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[#EF4444]" />
+              )}
+              <div>
+                <p className="text-sm font-bold">
+                  {chainStatus.valid
+                    ? "Cryptographic Integrity: VALID"
+                    : `Integrity Violation Detected at Sequence #${chainStatus.brokenAtSequence}`}
+                </p>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  Verified{" "}
+                  <span className="font-semibold text-[#0F172A]">
+                    {chainStatus.verifiedEntries}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-semibold text-[#0F172A]">
+                    {chainStatus.totalEntries}
+                  </span>{" "}
+                  entries • Latest hash:{" "}
+                  <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px] text-[#0F172A]">
+                    {truncateHash(chainStatus.latestHash, 12)}
+                  </code>
+                </p>
+              </div>
             </div>
+            <span className="text-xs text-[#64748B]">
+              Last verified: {formatDateTime(chainStatus.checkedAt)}
+            </span>
           </div>
-          <span className="text-xs opacity-75">
-            Checked {formatDateTime(chainStatus.checkedAt)}
-          </span>
         </div>
-      )}
+      ) : null}
 
+      {/* Activity Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           {ACTIONS.map((act) => (
@@ -174,91 +193,141 @@ export default function AuditLogsPage() {
               onClick={() => setActionFilter(act)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 actionFilter === act
-                  ? "bg-[#0B1221] text-white"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                  ? "bg-[#111827] text-white"
+                  : "border border-[#E2E8F0] bg-white text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A]"
               }`}
             >
               {act || "ALL"}
             </button>
           ))}
         </div>
-        <span className="text-xs font-medium text-slate-500">
+        <span className="text-xs font-medium text-[#64748B]">
           {pagination.total} scoped records
         </span>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-[#EF4444]">
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
+      {/* Audit Table */}
+      <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
         {loading ? (
-          <div className="py-16 text-center text-sm text-slate-500">
-            Loading audit ledger...
+          <div className="space-y-3 p-6">
+            {[1, 2, 3, 4].map((n) => (
+              <div
+                key={n}
+                className="h-12 animate-pulse rounded-lg bg-slate-100"
+              />
+            ))}
           </div>
         ) : logs.length === 0 ? (
-          <div className="py-16 text-center text-sm text-slate-500">
+          <div className="py-16 text-center text-sm text-[#64748B]">
             No audit events found for the selected filter.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wide text-slate-500">
+              <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] font-semibold uppercase tracking-wide text-[#64748B]">
                 <tr>
-                  <th className="px-4 py-3">Seq</th>
-                  <th className="px-4 py-3">Action</th>
-                  <th className="px-4 py-3">Actor</th>
-                  <th className="px-4 py-3">Document</th>
-                  <th className="px-4 py-3">SHA-256 Link</th>
-                  <th className="px-4 py-3">Timestamp</th>
+                  <th className="px-4 py-3.5">Sequence</th>
+                  <th className="px-4 py-3.5">Action</th>
+                  <th className="px-4 py-3.5">Actor</th>
+                  <th className="px-4 py-3.5">Document</th>
+                  <th className="px-4 py-3.5">SHA-256 Hash Link</th>
+                  <th className="px-4 py-3.5">Timestamp</th>
+                  <th className="px-3 py-3.5 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {logs.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-slate-50/80">
-                    <td className="px-4 py-3 font-mono font-semibold text-slate-700">
-                      #{entry.sequence}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="rounded bg-[#0B1221] px-2 py-0.5 text-[10px] font-bold tracking-wider text-violet-300">
-                        {entry.action}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">
-                        {entry.actor?.name || "System"}
-                      </p>
-                      <p className="text-[11px] text-slate-500">
-                        {entry.actor?.email}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">
-                      {entry.document?.originalName ||
-                        (entry.rawDocumentId
-                          ? `Deleted (${entry.rawDocumentId.slice(-6)})`
-                          : "—")}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-slate-500">
-                      <div>H: {truncateHash(entry.hash, 8)}</div>
-                      <div className="text-slate-400">
-                        P: {truncateHash(entry.previousHash, 8)}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">
-                      {formatDateTime(entry.timestamp)}
-                    </td>
-                  </tr>
-                ))}
+                {logs.map((entry) => {
+                  const isExpanded = expandedId === entry.id;
+                  return (
+                    <Fragment key={entry.id}>
+                      <tr className="transition-colors hover:bg-slate-50/80">
+                        <td className="px-4 py-3 font-mono font-semibold tabular-nums text-[#0F172A]">
+                          #{entry.sequence}
+                        </td>
+                        <td className="px-4 py-3">
+                          <ActionBadge action={entry.action} />
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="font-medium text-[#0F172A]">
+                            {entry.actor?.name || "System"}
+                          </p>
+                          <p className="text-[11px] text-[#64748B]">
+                            {entry.actor?.email}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3 text-[#0F172A]">
+                          {entry.document?.originalName ||
+                            (entry.rawDocumentId
+                              ? `Deleted (${entry.rawDocumentId.slice(-6)})`
+                              : "—")}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[11px] text-[#64748B]">
+                          <div>H: {truncateHash(entry.hash, 8)}</div>
+                          <div className="text-slate-400">
+                            P: {truncateHash(entry.previousHash, 8)}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-[#64748B]">
+                          {formatDateTime(entry.timestamp)}
+                        </td>
+                        <td className="px-3 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedId(isExpanded ? null : entry.id)
+                            }
+                            className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] px-2 py-1 text-[11px] font-medium text-[#64748B] hover:bg-slate-100 hover:text-[#0F172A]"
+                            aria-label="Toggle full hash details"
+                          >
+                            {isExpanded ? (
+                              <ChevronUp className="h-3.5 w-3.5" />
+                            ) : (
+                              <ChevronDown className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </td>
+                      </tr>
+                      {isExpanded && (
+                        <tr className="bg-[#F8FAFC]">
+                          <td colSpan={7} className="px-5 py-3">
+                            <div className="grid gap-2 font-mono text-[11px] text-[#0F172A] sm:grid-cols-2">
+                              <div className="rounded-lg border border-[#E2E8F0] bg-white p-2.5">
+                                <span className="block text-[10px] font-sans font-semibold uppercase text-[#64748B]">
+                                  Current Entry SHA-256 Hash
+                                </span>
+                                <span className="mt-1 block break-all">
+                                  {entry.hash}
+                                </span>
+                              </div>
+                              <div className="rounded-lg border border-[#E2E8F0] bg-white p-2.5">
+                                <span className="block text-[10px] font-sans font-semibold uppercase text-[#64748B]">
+                                  Previous Entry SHA-256 Hash
+                                </span>
+                                <span className="mt-1 block break-all text-[#64748B]">
+                                  {entry.previousHash}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
 
         {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3">
-            <span className="text-xs text-slate-600">
+          <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
+            <span className="text-xs text-[#64748B]">
               Page {pagination.page} of {pagination.totalPages}
             </span>
             <div className="flex gap-2">
@@ -266,7 +335,7 @@ export default function AuditLogsPage() {
                 type="button"
                 disabled={pagination.page <= 1}
                 onClick={() => loadLogs(pagination.page - 1)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#0F172A] disabled:opacity-40"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Prev
@@ -275,7 +344,7 @@ export default function AuditLogsPage() {
                 type="button"
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => loadLogs(pagination.page + 1)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#0F172A] disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-3.5 w-3.5" />

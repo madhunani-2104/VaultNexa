@@ -5,16 +5,27 @@ import {
   Users,
   Share2,
   ShieldCheck,
+  ShieldAlert,
   UploadCloud,
   ArrowRight,
-  FileText,
+  Eye,
 } from "lucide-react";
 import { auditApi, documentsApi, extractErrorMessage } from "../lib/api";
 import { formatBytes, formatDateTime, formatMimeLabel } from "../lib/format";
+import { useAuth } from "../context/useAuth";
 import UploadModal from "../components/UploadModal";
 import DocumentViewerModal from "../components/DocumentViewerModal";
+import { ActionBadge, FileTypeIcon } from "../components/ActionBadge";
+
+function getTimeGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
 
 export default function DashboardPage() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [chain, setChain] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -63,107 +74,112 @@ export default function DashboardPage() {
   const statCards = [
     {
       label: "My Documents",
+      sub: "Private vault files",
       value: data?.stats?.myDocumentsCount ?? 0,
       icon: FileLock2,
       to: "/documents",
-      accent: "bg-slate-900 text-white",
     },
     {
       label: "Shared With Me",
+      sub: "Authorized inbound access",
       value: data?.stats?.sharedWithMeCount ?? 0,
       icon: Users,
       to: "/shared",
-      accent: "bg-violet-100 text-violet-700",
     },
     {
       label: "Active Shares Given",
+      sub: "Live recipient grants",
       value: data?.stats?.activeSharesCount ?? 0,
       icon: Share2,
       to: "/documents",
-      accent: "bg-indigo-50 text-indigo-700",
     },
     {
       label: "Scoped Audit Events",
+      sub: "Hash-chained entries",
       value: data?.stats?.auditEventsCount ?? 0,
       icon: ShieldCheck,
       to: "/audit",
-      accent: "bg-emerald-50 text-emerald-700",
     },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            Overview
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
+            {getTimeGreeting()}, {user?.name?.split(" ")[0] || "there"}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Private vault summary, active sharing policies, and audit ledger
-            status.
+          <p className="mt-1 text-sm text-[#64748B]">
+            Here&apos;s your secure document activity at a glance.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           <Link
             to="/documents"
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] transition-colors hover:bg-slate-50"
           >
-            My Documents
+            View Documents
           </Link>
           <button
             type="button"
             onClick={() => setUploadOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
           >
             <UploadCloud className="h-4 w-4" />
-            Upload File
+            Upload Document
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-[#EF4444]">
           {error}
         </div>
       )}
 
-      {chain && (
+      {/* Security Verification Banner */}
+      {loading ? (
+        <div className="h-16 animate-pulse rounded-xl border border-[#E2E8F0] bg-white" />
+      ) : chain ? (
         <div
-          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 ${
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-3.5 ${
             chain.valid
-              ? "border-emerald-200 bg-emerald-50/70 text-emerald-900"
-              : "border-rose-300 bg-rose-50 text-rose-900"
+              ? "border-emerald-200 bg-emerald-50/70 text-emerald-950"
+              : "border-rose-300 bg-rose-50 text-rose-950"
           }`}
         >
           <div className="flex items-center gap-3">
-            <ShieldCheck
-              className={`h-5 w-5 ${
-                chain.valid ? "text-emerald-600" : "text-rose-600"
-              }`}
-            />
+            {chain.valid ? (
+              <ShieldCheck className="h-5 w-5 shrink-0 text-[#10B981]" />
+            ) : (
+              <ShieldAlert className="h-5 w-5 shrink-0 text-[#EF4444]" />
+            )}
             <div>
               <p className="text-sm font-semibold">
                 {chain.valid
                   ? `SHA-256 Audit Chain Verified (${chain.verifiedEntries} entries)`
-                  : `Audit Chain Integrity Alert at sequence #${chain.brokenAtSequence}`}
+                  : `Audit Chain Integrity Alert at Sequence #${chain.brokenAtSequence}`}
               </p>
-              <p className="text-xs opacity-80">
+              <p className="text-xs text-[#64748B]">
                 {chain.valid
-                  ? "Every logged action matches its sequential cryptographic hash link."
+                  ? "Every logged security event matches its sequential cryptographic hash link."
                   : chain.reason}
               </p>
             </div>
           </div>
           <Link
             to="/audit"
-            className="inline-flex items-center gap-1 text-xs font-semibold underline-offset-2 hover:underline"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300/70 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-emerald-50"
           >
-            Inspect Ledger <ArrowRight className="h-3.5 w-3.5" />
+            Inspect Ledger
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-      )}
+      ) : null}
 
+      {/* Statistics Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((card) => {
           const Icon = card.icon;
@@ -171,74 +187,83 @@ export default function DashboardPage() {
             <Link
               key={card.label}
               to={card.to}
-              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition-all hover:border-violet-300 hover:shadow-md"
+              className="group rounded-xl border border-[#E2E8F0] bg-white p-5 transition-all hover:border-indigo-300 hover:shadow-sm"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
                   {card.label}
                 </span>
-                <div
-                  className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.accent}`}
-                >
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-[#4F46E5] transition-colors group-hover:bg-[#4F46E5] group-hover:text-white">
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-3 text-3xl font-bold text-slate-900">
-                {loading ? "—" : card.value}
-              </p>
+              {loading ? (
+                <div className="mt-3 h-8 w-16 animate-pulse rounded bg-slate-100" />
+              ) : (
+                <p className="mt-3 text-3xl font-bold tabular-nums tracking-tight text-[#0F172A]">
+                  {card.value}
+                </p>
+              )}
+              <p className="mt-1 text-xs text-[#64748B]">{card.sub}</p>
             </Link>
           );
         })}
       </div>
 
+      {/* Main Content Split */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Recent Documents */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">
+        {/* Recent Vault Documents */}
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
+            <h2 className="text-sm font-semibold text-[#0F172A]">
               Recent Vault Documents
             </h2>
             <Link
               to="/documents"
-              className="text-xs font-semibold text-violet-700 hover:text-violet-800"
+              className="text-xs font-semibold text-[#4F46E5] hover:text-indigo-700"
             >
               View all
             </Link>
           </div>
 
           {loading ? (
-            <div className="py-10 text-center text-sm text-slate-500">
-              Loading documents...
+            <div className="mt-4 space-y-3">
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-12 animate-pulse rounded-lg bg-slate-100"
+                />
+              ))}
             </div>
           ) : !data?.recentDocuments?.length ? (
-            <div className="mt-4 rounded-xl border border-dashed border-slate-200 py-10 text-center">
-              <p className="text-sm font-medium text-slate-600">
+            <div className="mt-4 rounded-xl border border-dashed border-[#E2E8F0] py-10 text-center">
+              <p className="text-sm font-medium text-[#0F172A]">
                 No documents uploaded yet
               </p>
               <button
                 type="button"
                 onClick={() => setUploadOpen(true)}
-                className="mt-2 text-xs font-semibold text-violet-700 hover:underline"
+                className="mt-2 text-xs font-semibold text-[#4F46E5] hover:underline"
               >
                 Upload your first private document
               </button>
             </div>
           ) : (
-            <ul className="mt-4 divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-100">
               {data.recentDocuments.map((doc) => (
                 <li
                   key={doc.id}
                   className="flex items-center justify-between gap-3 py-3"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-                      <FileText className="h-4 w-4" />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
+                      <FileTypeIcon mimeType={doc.mimeType} />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-900">
+                      <p className="truncate text-sm font-medium text-[#0F172A]">
                         {doc.originalName}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#64748B]">
                         {formatMimeLabel(doc.mimeType)} •{" "}
                         {formatBytes(doc.size)} •{" "}
                         {formatDateTime(doc.createdAt)}
@@ -248,9 +273,11 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setViewerDoc(doc)}
-                    className="shrink-0 rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800"
+                    title="Quick View"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#4F46E5]"
                   >
-                    Open
+                    <Eye className="h-3.5 w-3.5" />
+                    View
                   </button>
                 </li>
               ))}
@@ -258,46 +285,51 @@ export default function DashboardPage() {
           )}
         </section>
 
-        {/* Recent Audit Activity */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">
-              Recent Security Timeline
+        {/* Recent Security Activity */}
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
+            <h2 className="text-sm font-semibold text-[#0F172A]">
+              Recent Security Activity
             </h2>
             <Link
               to="/audit"
-              className="text-xs font-semibold text-violet-700 hover:text-violet-800"
+              className="text-xs font-semibold text-[#4F46E5] hover:text-indigo-700"
             >
               Full ledger
             </Link>
           </div>
 
           {loading ? (
-            <div className="py-10 text-center text-sm text-slate-500">
-              Loading audit trail...
+            <div className="mt-4 space-y-3">
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-12 animate-pulse rounded-lg bg-slate-100"
+                />
+              ))}
             </div>
           ) : !data?.recentAudit?.length ? (
-            <div className="mt-4 rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
+            <div className="mt-4 rounded-xl border border-dashed border-[#E2E8F0] py-10 text-center text-sm text-[#64748B]">
               No security events recorded yet.
             </div>
           ) : (
-            <ul className="mt-4 space-y-3">
+            <ul className="divide-y divide-slate-100">
               {data.recentAudit.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-3 py-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-[#0B1221] px-2 py-0.5 text-[10px] font-bold tracking-wider text-violet-300">
-                        {item.action}
-                      </span>
-                      <span className="text-xs font-mono text-slate-400">
+                      <ActionBadge action={item.action} />
+                      <span className="font-mono text-xs text-[#64748B]">
                         #{item.sequence}
                       </span>
                     </div>
-                    <p className="mt-1 truncate text-xs text-slate-700">
-                      {item.actor?.email || "User"}
+                    <p className="mt-1 truncate text-xs text-[#64748B]">
+                      <span className="font-medium text-[#0F172A]">
+                        {item.actor?.email || "User"}
+                      </span>
                       {item.document?.originalName
                         ? ` • ${item.document.originalName}`
                         : item.rawDocumentId
@@ -305,7 +337,7 @@ export default function DashboardPage() {
                           : ""}
                     </p>
                   </div>
-                  <span className="shrink-0 text-[11px] text-slate-500">
+                  <span className="shrink-0 text-[11px] text-[#64748B]">
                     {formatDateTime(item.timestamp)}
                   </span>
                 </li>

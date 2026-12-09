@@ -51,22 +51,27 @@ export default function UploadModal({ open, onClose, onUploaded }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-        <div className="flex items-center justify-between">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="w-full max-w-lg rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-2xl transition-all"
+      >
+        <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-[#0F172A]">
               Upload Private Document
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Validated by MIME, extension, and file signature before private
-              storage
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              Verified by MIME type, extension, and file signature before
+              private storage.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={uploading}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-[#64748B] hover:bg-slate-100 hover:text-[#0F172A]"
+            aria-label="Close upload modal"
           >
             <X className="h-5 w-5" />
           </button>
@@ -84,11 +89,10 @@ export default function UploadModal({ open, onClose, onUploaded }) {
               setDragging(false);
               handleFile(e.dataTransfer.files?.[0]);
             }}
-            onClick={() => inputRef.current?.click()}
-            className={`cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
+            className={`rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
               dragging
-                ? "border-violet-500 bg-violet-50/70"
-                : "border-slate-300 bg-slate-50 hover:border-violet-400 hover:bg-violet-50/30"
+                ? "border-[#4F46E5] bg-indigo-50/70"
+                : "border-[#E2E8F0] bg-[#F8FAFC] hover:border-indigo-300"
             }`}
           >
             <input
@@ -98,49 +102,69 @@ export default function UploadModal({ open, onClose, onUploaded }) {
               className="hidden"
               onChange={(e) => handleFile(e.target.files?.[0])}
             />
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
               <UploadCloud className="h-6 w-6" />
             </div>
-            <p className="mt-3 text-sm font-medium text-slate-800">
-              Click to choose a file or drag and drop
+            <p className="mt-3 text-sm font-medium text-[#0F172A]">
+              Drag and drop your document here
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[#64748B]">
               PDF, PNG, JPEG, WebP, or TXT • Max 10 MB
             </p>
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              disabled={uploading}
+              className="mt-4 inline-flex items-center rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#4F46E5]"
+            >
+              Browse Files
+            </button>
           </div>
 
           {selectedFile && (
-            <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+            <div className="mt-4 flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5">
               <div className="flex min-w-0 items-center gap-3">
-                <FileText className="h-5 w-5 shrink-0 text-violet-700" />
+                <FileText className="h-5 w-5 shrink-0 text-[#4F46E5]" />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-900">
+                  <p className="truncate text-sm font-medium text-[#0F172A]">
                     {selectedFile.name}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#64748B]">
                     {formatBytes(selectedFile.size)}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
+                disabled={uploading}
                 onClick={() => setSelectedFile(null)}
-                className="rounded px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-200"
+                className="rounded px-2 py-1 text-xs font-medium text-[#64748B] hover:bg-slate-200 disabled:opacity-40"
               >
                 Remove
               </button>
             </div>
           )}
 
+          {uploading && (
+            <div className="mt-4">
+              <div className="flex items-center justify-between text-xs font-medium text-[#4F46E5]">
+                <span>Validating signature & uploading to private vault...</span>
+              </div>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-indigo-100">
+                <div className="h-full w-2/3 animate-pulse rounded-full bg-[#4F46E5]" />
+              </div>
+            </div>
+          )}
+
           {error && (
-            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-[#EF4444]">
               {error}
             </div>
           )}
 
-          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-              <ShieldCheck className="h-4 w-4 text-violet-600" />
+          <div className="mt-5 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B]">
+              <ShieldCheck className="h-4 w-4 text-[#10B981]" />
               Zero public URLs exposed
             </span>
             <div className="flex gap-2.5">
@@ -148,16 +172,16 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                 type="button"
                 onClick={onClose}
                 disabled={uploading}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-slate-50 disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={uploading || !selectedFile}
-                className="rounded-lg bg-[#0F172A] px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+                className="rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
               >
-                {uploading ? "Encrypting & Uploading..." : "Upload Document"}
+                {uploading ? "Uploading..." : "Upload"}
               </button>
             </div>
           </div>

@@ -82,10 +82,10 @@ export default function DocumentViewerModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs">
-      <div className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-[#0B1221] px-5 py-3.5 text-white">
+      <div className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-[#111827] px-5 py-3.5 text-white">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-600/25 text-violet-300">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4F46E5]/25 text-indigo-300">
               <FileText className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -95,7 +95,7 @@ export default function DocumentViewerModal({
               <p className="text-xs text-slate-400">
                 {formatMimeLabel(document.mimeType)} •{" "}
                 {formatBytes(document.size)} • Access:{" "}
-                <span className="font-semibold text-violet-300">
+                <span className="font-semibold text-indigo-300">
                   {isOwner ? "OWNER" : permission}
                 </span>
               </p>
@@ -108,14 +108,14 @@ export default function DocumentViewerModal({
                 type="button"
                 onClick={handleDownload}
                 disabled={downloading || Boolean(error)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F46E5] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
               >
                 <Download className="h-4 w-4" />
                 {downloading ? "Downloading..." : "Download"}
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-300">
-                <Lock className="h-3.5 w-3.5 text-violet-300" />
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300">
+                <Lock className="h-3.5 w-3.5 text-indigo-300" />
                 View-Only (Download Locked)
               </span>
             )}
@@ -130,42 +130,42 @@ export default function DocumentViewerModal({
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto bg-slate-100 p-4">
+        <div className="flex-1 overflow-auto bg-[#F8FAFC] p-4">
           {loading ? (
             <div className="flex h-full items-center justify-center">
               <div className="text-center">
-                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-violet-600 border-t-transparent" />
-                <p className="mt-3 text-sm font-medium text-slate-600">
+                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#4F46E5] border-t-transparent" />
+                <p className="mt-3 text-sm font-medium text-[#64748B]">
                   Streaming authorized document...
                 </p>
               </div>
             </div>
           ) : error ? (
             <div className="flex h-full items-center justify-center">
-              <div className="max-w-md rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-xs">
-                <ShieldAlert className="mx-auto h-10 w-10 text-rose-600" />
-                <h3 className="mt-3 text-base font-semibold text-slate-900">
+              <div className="max-w-md rounded-xl border border-rose-200 bg-white p-6 text-center shadow-xs">
+                <ShieldAlert className="mx-auto h-10 w-10 text-[#EF4444]" />
+                <h3 className="mt-3 text-base font-semibold text-[#0F172A]">
                   Access Denied or Unavailable
                 </h3>
-                <p className="mt-1 text-sm text-slate-600">{error}</p>
+                <p className="mt-1 text-sm text-[#64748B]">{error}</p>
               </div>
             </div>
           ) : document.mimeType === "text/plain" ? (
-            <pre className="mx-auto max-w-4xl whitespace-pre-wrap rounded-xl border border-slate-200 bg-white p-6 font-mono text-sm leading-relaxed text-slate-800 shadow-xs">
+            <pre className="mx-auto max-w-4xl whitespace-pre-wrap rounded-xl border border-[#E2E8F0] bg-white p-6 font-mono text-sm leading-relaxed text-[#0F172A] shadow-2xs">
               {textContent}
             </pre>
           ) : document.mimeType === "application/pdf" ? (
             <iframe
               src={blobUrl}
               title={document.originalName}
-              className="h-full w-full rounded-xl border border-slate-200 bg-white shadow-xs"
+              className="h-full w-full rounded-xl border border-[#E2E8F0] bg-white shadow-2xs"
             />
           ) : (
             <div className="flex h-full items-center justify-center">
               <img
                 src={blobUrl}
                 alt={document.originalName}
-                className="max-h-full max-w-full rounded-xl border border-slate-200 bg-white object-contain shadow-md"
+                className="max-h-full max-w-full rounded-xl border border-[#E2E8F0] bg-white object-contain shadow-md"
               />
             </div>
           )}

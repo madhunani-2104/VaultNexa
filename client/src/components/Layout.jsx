@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   FolderLock,
@@ -8,7 +8,7 @@ import {
   LogOut,
   Menu,
   X,
-  Lock,
+  Shield,
 } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import { useToast } from "../context/useToast";
@@ -21,12 +21,22 @@ const navItems = [
   { to: "/audit", label: "Audit Trail", icon: ShieldCheck },
 ];
 
+const ROUTE_TITLES = {
+  "/": "Dashboard",
+  "/documents": "My Documents",
+  "/shared": "Shared With Me",
+  "/audit": "Audit Trail",
+};
+
 export default function Layout() {
   const { user, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const pageTitle = ROUTE_TITLES[location.pathname] || "Workspace";
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -40,11 +50,11 @@ export default function Layout() {
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col border-r border-slate-800 bg-[#0A1628] text-slate-200">
-      <div className="flex h-14 items-center justify-between border-b border-slate-800 px-5">
+    <div className="flex h-full flex-col border-r border-slate-800 bg-[#111827] text-slate-300">
+      <div className="flex h-16 items-center justify-between border-b border-slate-800/80 px-5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600 text-white">
-            <Lock className="h-4 w-4" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4F46E5] text-white shadow-xs">
+            <Shield className="h-4 w-4" />
           </div>
           <span className="text-base font-bold tracking-tight text-white">
             VaultNexa
@@ -53,13 +63,14 @@ export default function Layout() {
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
-          className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 lg:hidden"
+          className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+          aria-label="Close sidebar"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1.5 px-3 py-5">
+      <nav className="flex-1 space-y-1 px-3 py-5">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -69,38 +80,50 @@ export default function Layout() {
               end={item.end}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                `group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
                   isActive
-                    ? "border border-violet-500/40 bg-violet-600/20 text-white"
-                    : "border border-transparent text-slate-400 hover:bg-slate-800/70 hover:text-slate-100"
+                    ? "bg-[#4F46E5] text-white shadow-xs"
+                    : "text-slate-400 hover:bg-slate-800/80 hover:text-white"
                 }`
               }
             >
-              <Icon className="h-4 w-4 text-violet-400" />
-              {item.label}
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    className={`h-4 w-4 transition-colors ${
+                      isActive
+                        ? "text-white"
+                        : "text-slate-400 group-hover:text-indigo-400"
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                </>
+              )}
             </NavLink>
           );
         })}
       </nav>
 
       <div className="border-t border-slate-800/80 p-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
-          <p className="truncate text-sm font-semibold text-white">
-            {user?.name}
-          </p>
-          <p className="truncate text-xs text-slate-400">{user?.email}</p>
-          <span className="mt-2 inline-block rounded-full bg-violet-600/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-300">
-            {user?.role || "user"}
-          </span>
+        <div className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/60 p-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-bold uppercase text-indigo-300">
+            {(user?.name || "U").slice(0, 2)}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-white">
+              {user?.name}
+            </p>
+            <p className="truncate text-xs text-slate-400">{user?.email}</p>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-rose-500/40 hover:bg-rose-950/40 hover:text-rose-200 disabled:opacity-50"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 transition-colors hover:border-rose-500/40 hover:bg-rose-950/40 hover:text-rose-200 disabled:opacity-50"
         >
-          <LogOut className="h-4 w-4" />
+          <LogOut className="h-3.5 w-3.5" />
           {loggingOut ? "Signing out..." : "Sign Out"}
         </button>
       </div>
@@ -108,41 +131,52 @@ export default function Layout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      {/* Desktop Sidebar */}
+    <div className="flex min-h-screen bg-[#F8FAFC] text-[#0F172A]">
       <aside className="hidden w-64 shrink-0 lg:block">{sidebarContent}</aside>
 
-      {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/60"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
             onClick={() => setSidebarOpen(false)}
           />
           <aside className="relative z-50 w-64">{sidebarContent}</aside>
         </div>
       )}
 
-      {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E2E8F0] bg-white/95 px-4 backdrop-blur-xs sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="rounded-lg border border-[#E2E8F0] p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="hidden items-center gap-2 text-xs font-medium text-slate-500 sm:inline-flex">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              Private Storage & SHA-256 Audit Active
+            <div className="flex items-center gap-2 text-sm">
+              <span className="hidden font-medium text-[#64748B] sm:inline">
+                VaultNexa
+              </span>
+              <span className="hidden text-slate-300 sm:inline">/</span>
+              <span className="font-semibold text-[#0F172A]">{pageTitle}</span>
             </div>
           </div>
-          <div className="text-xs font-medium text-slate-500">
-            Signed in as{" "}
-            <span className="font-semibold text-slate-900">{user?.name}</span>
+
+          <div className="flex items-center gap-4">
+            <div className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 md:inline-flex">
+              <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+              Private Storage & SHA-256 Audit Active
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold uppercase text-[#4F46E5]">
+                {(user?.name || "U").slice(0, 1)}
+              </div>
+              <span className="hidden text-xs font-medium text-[#0F172A] sm:inline">
+                {user?.name}
+              </span>
+            </div>
           </div>
         </header>
 
@@ -150,6 +184,7 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
+
       <HelpChatbot />
     </div>
   );
