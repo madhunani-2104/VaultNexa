@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import { useToast } from "../context/useToast";
+import HelpChatbot from "./HelpChatbot";
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -153,6 +154,7 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
+      <HelpChatbot />
     </div>
   );
 }
