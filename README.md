@@ -1,4 +1,4 @@
-# TrustVault — Secure Document Sharing Platform
+# VaultNexa — Secure Document Sharing Platform
 
 TrustVault is a full-stack, security-first document sharing platform built for the **Snovasys Fresher Hiring Challenge 2026**. It enforces server-side authorization on every document operation, stores files in a private Supabase Storage bucket with zero public URLs, persists sessions and metadata in MongoDB Atlas, and records all security-relevant actions in a SHA-256 hash-chained audit ledger.
 
