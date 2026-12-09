@@ -5,27 +5,20 @@ import {
   Users,
   Share2,
   ShieldCheck,
-  ShieldAlert,
   UploadCloud,
-  ArrowRight,
   Eye,
 } from "lucide-react";
 import { auditApi, documentsApi, extractErrorMessage } from "../lib/api";
 import { formatBytes, formatDateTime, formatMimeLabel } from "../lib/format";
-import { useAuth } from "../context/useAuth";
 import UploadModal from "../components/UploadModal";
 import DocumentViewerModal from "../components/DocumentViewerModal";
+import StatCard from "../components/StatCard";
+import SecurityBanner from "../components/SecurityBanner";
+import LoadingSkeleton from "../components/LoadingSkeleton";
+import EmptyState from "../components/EmptyState";
 import { ActionBadge, FileTypeIcon } from "../components/ActionBadge";
 
-function getTimeGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
-}
-
 export default function DashboardPage() {
-  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [chain, setChain] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -74,28 +67,28 @@ export default function DashboardPage() {
   const statCards = [
     {
       label: "My Documents",
-      sub: "Private vault files",
+      description: "Private files stored in vault",
       value: data?.stats?.myDocumentsCount ?? 0,
       icon: FileLock2,
       to: "/documents",
     },
     {
       label: "Shared With Me",
-      sub: "Authorized inbound access",
+      description: "Active inbound permissions",
       value: data?.stats?.sharedWithMeCount ?? 0,
       icon: Users,
       to: "/shared",
     },
     {
       label: "Active Shares Given",
-      sub: "Live recipient grants",
+      description: "Live recipient grants",
       value: data?.stats?.activeSharesCount ?? 0,
       icon: Share2,
       to: "/documents",
     },
     {
-      label: "Scoped Audit Events",
-      sub: "Hash-chained entries",
+      label: "Audit Events",
+      description: "Hash-chained ledger entries",
       value: data?.stats?.auditEventsCount ?? 0,
       icon: ShieldCheck,
       to: "/audit",
@@ -104,230 +97,177 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
-            {getTimeGreeting()}, {user?.name?.split(" ")[0] || "there"}
+          <h1 className="text-xl font-bold tracking-tight text-[#171923] sm:text-2xl">
+            Dashboard
           </h1>
-          <p className="mt-1 text-sm text-[#64748B]">
-            Here&apos;s your secure document activity at a glance.
+          <p className="mt-0.5 text-sm text-[#737B89]">
+            Welcome to your secure document workspace.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           <Link
             to="/documents"
-            className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] transition-colors hover:bg-slate-50"
+            className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-medium text-[#171923] transition-colors hover:bg-[#F8F9FB]"
           >
-            View Documents
+            My Documents
           </Link>
           <button
             type="button"
             onClick={() => setUploadOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#07845E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#066B4D]"
           >
             <UploadCloud className="h-4 w-4" />
-            Upload Document
+            Upload File
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-[#EF4444]">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-[#DC4545]">
           {error}
         </div>
       )}
 
-      {/* Security Verification Banner */}
-      {loading ? (
-        <div className="h-16 animate-pulse rounded-xl border border-[#E2E8F0] bg-white" />
-      ) : chain ? (
-        <div
-          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-3.5 ${
-            chain.valid
-              ? "border-emerald-200 bg-emerald-50/70 text-emerald-950"
-              : "border-rose-300 bg-rose-50 text-rose-950"
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            {chain.valid ? (
-              <ShieldCheck className="h-5 w-5 shrink-0 text-[#10B981]" />
-            ) : (
-              <ShieldAlert className="h-5 w-5 shrink-0 text-[#EF4444]" />
-            )}
-            <div>
-              <p className="text-sm font-semibold">
-                {chain.valid
-                  ? `SHA-256 Audit Chain Verified (${chain.verifiedEntries} entries)`
-                  : `Audit Chain Integrity Alert at Sequence #${chain.brokenAtSequence}`}
-              </p>
-              <p className="text-xs text-[#64748B]">
-                {chain.valid
-                  ? "Every logged security event matches its sequential cryptographic hash link."
-                  : chain.reason}
-              </p>
-            </div>
-          </div>
-          <Link
-            to="/audit"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300/70 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-emerald-50"
-          >
-            Inspect Ledger
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      ) : null}
+      <SecurityBanner chain={chain} loading={loading} />
 
-      {/* Statistics Cards */}
+      {/* 4 Compact Stat Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {statCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <Link
-              key={card.label}
-              to={card.to}
-              className="group rounded-xl border border-[#E2E8F0] bg-white p-5 transition-all hover:border-indigo-300 hover:shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
-                  {card.label}
-                </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-[#4F46E5] transition-colors group-hover:bg-[#4F46E5] group-hover:text-white">
-                  <Icon className="h-4 w-4" />
-                </div>
-              </div>
-              {loading ? (
-                <div className="mt-3 h-8 w-16 animate-pulse rounded bg-slate-100" />
-              ) : (
-                <p className="mt-3 text-3xl font-bold tabular-nums tracking-tight text-[#0F172A]">
-                  {card.value}
-                </p>
-              )}
-              <p className="mt-1 text-xs text-[#64748B]">{card.sub}</p>
-            </Link>
-          );
-        })}
+        {statCards.map((card) => (
+          <StatCard key={card.label} {...card} loading={loading} />
+        ))}
       </div>
 
-      {/* Main Content Split */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Recent Vault Documents */}
-        <section className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
-            <h2 className="text-sm font-semibold text-[#0F172A]">
-              Recent Vault Documents
+      {/* Recent Documents & Activity */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Recent Documents Table */}
+        <section className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white lg:col-span-7">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
+            <h2 className="text-sm font-semibold text-[#171923]">
+              Recent Documents
             </h2>
             <Link
               to="/documents"
-              className="text-xs font-semibold text-[#4F46E5] hover:text-indigo-700"
+              className="text-xs font-semibold text-[#07845E] hover:text-[#066B4D]"
             >
               View all
             </Link>
           </div>
 
           {loading ? (
-            <div className="mt-4 space-y-3">
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="h-12 animate-pulse rounded-lg bg-slate-100"
-                />
-              ))}
-            </div>
+            <LoadingSkeleton rows={4} />
           ) : !data?.recentDocuments?.length ? (
-            <div className="mt-4 rounded-xl border border-dashed border-[#E2E8F0] py-10 text-center">
-              <p className="text-sm font-medium text-[#0F172A]">
-                No documents uploaded yet
-              </p>
-              <button
-                type="button"
-                onClick={() => setUploadOpen(true)}
-                className="mt-2 text-xs font-semibold text-[#4F46E5] hover:underline"
-              >
-                Upload your first private document
-              </button>
-            </div>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {data.recentDocuments.map((doc) => (
-                <li
-                  key={doc.id}
-                  className="flex items-center justify-between gap-3 py-3"
+            <EmptyState
+              icon={FileLock2}
+              title="No documents uploaded yet"
+              description="Upload a private document to share it securely."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setUploadOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#07845E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#066B4D]"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
-                      <FileTypeIcon mimeType={doc.mimeType} />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-[#0F172A]">
-                        {doc.originalName}
-                      </p>
-                      <p className="text-xs text-[#64748B]">
-                        {formatMimeLabel(doc.mimeType)} •{" "}
-                        {formatBytes(doc.size)} •{" "}
+                  <UploadCloud className="h-3.5 w-3.5" />
+                  Upload File
+                </button>
+              }
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[#E5E7EB] bg-[#F8F9FB] font-semibold uppercase tracking-wide text-[#737B89]">
+                  <tr>
+                    <th className="px-5 py-3">File Name</th>
+                    <th className="px-3 py-3">Type</th>
+                    <th className="px-3 py-3">Size</th>
+                    <th className="px-3 py-3">Uploaded</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {data.recentDocuments.map((doc) => (
+                    <tr
+                      key={doc.id}
+                      className="transition-colors hover:bg-[#F8F9FB]"
+                    >
+                      <td className="px-5 py-3 font-medium text-[#171923]">
+                        <div className="flex items-center gap-2.5">
+                          <FileTypeIcon mimeType={doc.mimeType} />
+                          <span className="max-w-[11rem] truncate">
+                            {doc.originalName}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-3 py-3">
+                        <span className="rounded border border-[#E5E7EB] bg-[#F8F9FB] px-1.5 py-0.5 text-[11px] font-medium text-[#171923]">
+                          {formatMimeLabel(doc.mimeType)}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 tabular-nums text-[#737B89]">
+                        {formatBytes(doc.size)}
+                      </td>
+                      <td className="px-3 py-3 text-[#737B89]">
                         {formatDateTime(doc.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setViewerDoc(doc)}
-                    title="Quick View"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#4F46E5]"
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    View
-                  </button>
-                </li>
-              ))}
-            </ul>
+                      </td>
+                      <td className="px-5 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setViewerDoc(doc)}
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#171923] transition-colors hover:border-[#07845E] hover:text-[#07845E]"
+                        >
+                          <Eye className="h-3 w-3" />
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
 
         {/* Recent Security Activity */}
-        <section className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
-            <h2 className="text-sm font-semibold text-[#0F172A]">
+        <section className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white lg:col-span-5">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
+            <h2 className="text-sm font-semibold text-[#171923]">
               Recent Security Activity
             </h2>
             <Link
               to="/audit"
-              className="text-xs font-semibold text-[#4F46E5] hover:text-indigo-700"
+              className="text-xs font-semibold text-[#07845E] hover:text-[#066B4D]"
             >
               Full ledger
             </Link>
           </div>
 
           {loading ? (
-            <div className="mt-4 space-y-3">
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="h-12 animate-pulse rounded-lg bg-slate-100"
-                />
-              ))}
-            </div>
+            <LoadingSkeleton rows={4} />
           ) : !data?.recentAudit?.length ? (
-            <div className="mt-4 rounded-xl border border-dashed border-[#E2E8F0] py-10 text-center text-sm text-[#64748B]">
-              No security events recorded yet.
-            </div>
+            <EmptyState
+              icon={ShieldCheck}
+              title="No security events yet"
+              description="Actions like login, upload, share, and revoke appear here."
+            />
           ) : (
             <ul className="divide-y divide-slate-100">
               {data.recentAudit.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-3 py-3"
+                  className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-[#F8F9FB]"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <ActionBadge action={item.action} />
-                      <span className="font-mono text-xs text-[#64748B]">
+                      <span className="font-mono text-[11px] text-[#737B89]">
                         #{item.sequence}
                       </span>
                     </div>
-                    <p className="mt-1 truncate text-xs text-[#64748B]">
-                      <span className="font-medium text-[#0F172A]">
+                    <p className="mt-1 truncate text-xs text-[#737B89]">
+                      <span className="font-medium text-[#171923]">
                         {item.actor?.email || "User"}
                       </span>
                       {item.document?.originalName
@@ -337,7 +277,7 @@ export default function DashboardPage() {
                           : ""}
                     </p>
                   </div>
-                  <span className="shrink-0 text-[11px] text-[#64748B]">
+                  <span className="shrink-0 text-[11px] text-[#737B89]">
                     {formatDateTime(item.timestamp)}
                   </span>
                 </li>

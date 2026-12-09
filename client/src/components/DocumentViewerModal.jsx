@@ -83,9 +83,9 @@ export default function DocumentViewerModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs">
       <div className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-[#111827] px-5 py-3.5 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-[#11111D] px-5 py-3.5 text-white">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4F46E5]/25 text-indigo-300">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#07845E]/25 text-emerald-300">
               <FileText className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -108,14 +108,14 @@ export default function DocumentViewerModal({
                 type="button"
                 onClick={handleDownload}
                 disabled={downloading || Boolean(error)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F46E5] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#07845E] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#066B4D] disabled:opacity-50"
               >
                 <Download className="h-4 w-4" />
                 {downloading ? "Downloading..." : "Download"}
               </button>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300">
-                <Lock className="h-3.5 w-3.5 text-indigo-300" />
+                <Lock className="h-3.5 w-3.5 text-emerald-300" />
                 View-Only (Download Locked)
               </span>
             )}

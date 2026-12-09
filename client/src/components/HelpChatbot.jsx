@@ -136,9 +136,9 @@ export default function HelpChatbot() {
     <div className="fixed bottom-5 right-5 z-40">
       {open ? (
         <div className="flex h-[27rem] w-[22rem] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:w-96">
-          <div className="flex items-center justify-between border-b border-slate-800 bg-[#0A1628] px-4 py-3 text-white">
+          <div className="flex items-center justify-between border-b border-slate-800 bg-[#11111D] px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-600/25 text-violet-300">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#07845E]/25 text-emerald-300">
                 <ShieldCheck className="h-4 w-4" />
               </div>
               <div>
@@ -171,8 +171,8 @@ export default function HelpChatbot() {
                 <div
                   className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${
                     msg.sender === "user"
-                      ? "bg-[#0A1628] text-white"
-                      : "border border-slate-200 bg-white text-slate-700"
+                      ? "bg-[#11111D] text-white"
+                      : "border border-[#E5E7EB] bg-white text-[#171923]"
                   }`}
                 >
                   <p>{msg.text}</p>
@@ -183,7 +183,7 @@ export default function HelpChatbot() {
                         navigate(msg.actionPath);
                         setOpen(false);
                       }}
-                      className="mt-2 inline-flex items-center gap-1 rounded-md bg-violet-50 px-2 py-1 text-[11px] font-semibold text-violet-700 hover:bg-violet-100"
+                      className="mt-2 inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-[#07845E] hover:bg-emerald-100"
                     >
                       {msg.actionLabel}
                       <ArrowUpRight className="h-3 w-3" />
@@ -238,9 +238,9 @@ export default function HelpChatbot() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#0A1628] px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg transition-colors hover:bg-[#132238]"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#11111D] px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg transition-colors hover:bg-[#07845E]"
         >
-          <MessageCircle className="h-4 w-4 text-violet-300" />
+          <MessageCircle className="h-4 w-4 text-emerald-300" />
           <span>Help</span>
         </button>
       )}

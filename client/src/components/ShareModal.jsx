@@ -110,7 +110,7 @@ export default function ShareModal({ document, onClose, onUpdated }) {
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-[#4F46E5]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-[#07845E]">
               <Share2 className="h-5 w-5" />
             </div>
             <div>
@@ -163,18 +163,18 @@ export default function ShareModal({ document, onClose, onUpdated }) {
                 onClick={() => setPermission("VIEW")}
                 className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition-all ${
                   permission === "VIEW"
-                    ? "border-[#4F46E5] bg-indigo-50/70 ring-1 ring-[#4F46E5]"
-                    : "border-[#E2E8F0] bg-white hover:border-slate-300"
+                    ? "border-[#07845E] bg-emerald-50/60 ring-1 ring-[#07845E]"
+                    : "border-[#E5E7EB] bg-white hover:border-slate-300"
                 }`}
               >
                 <Eye
                   className={`mt-0.5 h-4 w-4 shrink-0 ${
-                    permission === "VIEW" ? "text-[#4F46E5]" : "text-[#64748B]"
+                    permission === "VIEW" ? "text-[#07845E]" : "text-[#737B89]"
                   }`}
                 />
                 <div>
-                  <p className="text-xs font-semibold text-[#0F172A]">VIEW</p>
-                  <p className="text-[11px] text-[#64748B]">
+                  <p className="text-xs font-semibold text-[#171923]">VIEW</p>
+                  <p className="text-[11px] text-[#737B89]">
                     Preview only; download blocked
                   </p>
                 </div>
@@ -185,22 +185,22 @@ export default function ShareModal({ document, onClose, onUpdated }) {
                 onClick={() => setPermission("DOWNLOAD")}
                 className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition-all ${
                   permission === "DOWNLOAD"
-                    ? "border-[#4F46E5] bg-indigo-50/70 ring-1 ring-[#4F46E5]"
-                    : "border-[#E2E8F0] bg-white hover:border-slate-300"
+                    ? "border-[#07845E] bg-emerald-50/60 ring-1 ring-[#07845E]"
+                    : "border-[#E5E7EB] bg-white hover:border-slate-300"
                 }`}
               >
                 <Download
                   className={`mt-0.5 h-4 w-4 shrink-0 ${
                     permission === "DOWNLOAD"
-                      ? "text-[#4F46E5]"
-                      : "text-[#64748B]"
+                      ? "text-[#07845E]"
+                      : "text-[#737B89]"
                   }`}
                 />
                 <div>
-                  <p className="text-xs font-semibold text-[#0F172A]">
+                  <p className="text-xs font-semibold text-[#171923]">
                     DOWNLOAD
                   </p>
-                  <p className="text-[11px] text-[#64748B]">
+                  <p className="text-[11px] text-[#737B89]">
                     Preview and file download
                   </p>
                 </div>
@@ -208,30 +208,30 @@ export default function ShareModal({ document, onClose, onUpdated }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-900">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-[#10B981]" />
+          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-950">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#16A36A]" />
             <span>
-              Access is verified on every request. You can revoke permissions at
-              any time.
+              Access is checked on every request. You remain in control and can
+              revoke access at any time.
             </span>
           </div>
 
           {error && (
-            <p className="text-xs font-medium text-[#EF4444]">{error}</p>
+            <p className="text-xs font-medium text-[#DC4545]">{error}</p>
           )}
 
           <div className="flex justify-end gap-2.5 pt-1">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-slate-50"
+              className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#171923] hover:bg-[#F8F9FB]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded-lg bg-[#07845E] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#066B4D] disabled:opacity-50"
             >
               {submitting ? "Granting..." : "Grant Access"}
             </button>

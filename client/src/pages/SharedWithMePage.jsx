@@ -8,6 +8,8 @@ import {
 import { formatBytes, formatDateTime, formatMimeLabel } from "../lib/format";
 import { useToast } from "../context/useToast";
 import DocumentViewerModal from "../components/DocumentViewerModal";
+import LoadingSkeleton from "../components/LoadingSkeleton";
+import EmptyState from "../components/EmptyState";
 import { FileTypeIcon } from "../components/ActionBadge";
 
 export default function SharedWithMePage() {
@@ -70,54 +72,40 @@ export default function SharedWithMePage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
+        <h1 className="text-xl font-bold tracking-tight text-[#171923] sm:text-2xl">
           Shared With Me
         </h1>
-        <p className="mt-1 text-sm text-[#64748B]">
-          Documents others have securely shared with you.
+        <p className="mt-0.5 text-sm text-[#737B89]">
+          Documents securely shared with your account.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-[#EF4444]">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-[#DC4545]">
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
+      <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white">
         {loading ? (
-          <div className="space-y-3 p-6">
-            {[1, 2, 3].map((n) => (
-              <div
-                key={n}
-                className="h-12 animate-pulse rounded-lg bg-slate-100"
-              />
-            ))}
-          </div>
+          <LoadingSkeleton rows={4} />
         ) : items.length === 0 ? (
-          <div className="py-16 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
-              <Users className="h-6 w-6" />
-            </div>
-            <p className="mt-3 text-sm font-semibold text-[#0F172A]">
-              No active documents shared with you
-            </p>
-            <p className="mt-1 text-xs text-[#64748B]">
-              When another user grants you VIEW or DOWNLOAD access, their
-              document will appear here.
-            </p>
-          </div>
+          <EmptyState
+            icon={Users}
+            title="No documents shared with you"
+            description="When another user grants you VIEW or DOWNLOAD access, their document will appear here."
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+              <thead className="border-b border-[#E5E7EB] bg-[#F8F9FB] text-xs font-semibold uppercase tracking-wide text-[#737B89]">
                 <tr>
                   <th className="px-5 py-3.5">Document</th>
                   <th className="px-4 py-3.5">Owner</th>
                   <th className="px-4 py-3.5">Permission</th>
-                  <th className="px-4 py-3.5">Shared</th>
+                  <th className="px-4 py-3.5">Shared Date</th>
                   <th className="px-4 py-3.5">Status</th>
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
@@ -128,18 +116,18 @@ export default function SharedWithMePage() {
                   return (
                     <tr
                       key={item.shareId}
-                      className="transition-colors hover:bg-slate-50/80"
+                      className="transition-colors hover:bg-[#F8F9FB]"
                     >
-                      <td className="px-5 py-3.5 font-medium text-[#0F172A]">
-                        <div className="flex items-center gap-2.5">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
+                      <td className="px-5 py-3.5 font-medium text-[#171923]">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F8F9FB]">
                             <FileTypeIcon mimeType={item.document.mimeType} />
                           </div>
                           <div className="min-w-0">
-                            <p className="max-w-xs truncate font-medium text-[#0F172A]">
+                            <p className="max-w-xs truncate font-medium text-[#171923]">
                               {item.document.originalName}
                             </p>
-                            <p className="text-xs text-[#64748B]">
+                            <p className="text-xs text-[#737B89]">
                               {formatMimeLabel(item.document.mimeType)} •{" "}
                               {formatBytes(item.document.size)}
                             </p>
@@ -147,10 +135,10 @@ export default function SharedWithMePage() {
                         </div>
                       </td>
                       <td className="px-4 py-3.5">
-                        <p className="font-medium text-[#0F172A]">
+                        <p className="font-medium text-[#171923]">
                           {item.owner?.name || "Owner"}
                         </p>
-                        <p className="text-xs text-[#64748B]">
+                        <p className="text-xs text-[#737B89]">
                           {item.owner?.email}
                         </p>
                       </td>
@@ -158,8 +146,8 @@ export default function SharedWithMePage() {
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             canDownload
-                              ? "bg-indigo-50 text-[#4F46E5]"
-                              : "bg-slate-100 text-[#64748B]"
+                              ? "bg-emerald-50 text-[#07845E]"
+                              : "bg-slate-100 text-[#737B89]"
                           }`}
                         >
                           {canDownload ? (
@@ -170,12 +158,12 @@ export default function SharedWithMePage() {
                           {item.permission}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-[#64748B]">
+                      <td className="px-4 py-3.5 text-xs text-[#737B89]">
                         {formatDateTime(item.sharedAt)}
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-[#16A36A]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#16A36A]" />
                           Active
                         </span>
                       </td>
@@ -184,7 +172,7 @@ export default function SharedWithMePage() {
                           <button
                             type="button"
                             onClick={() => setViewerItem(item)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F46E5] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#07845E] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#066B4D]"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             View
@@ -194,7 +182,7 @@ export default function SharedWithMePage() {
                             <button
                               type="button"
                               onClick={() => handleDownload(item)}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#4F46E5]"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#171923] transition-colors hover:border-[#07845E] hover:text-[#07845E]"
                             >
                               <Download className="h-3.5 w-3.5" />
                               Download
@@ -202,7 +190,7 @@ export default function SharedWithMePage() {
                           ) : (
                             <span
                               title="Download restricted by owner (VIEW permission only)"
-                              className="inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-[#E2E8F0] bg-slate-100 px-3 py-1.5 text-xs font-medium text-[#64748B]"
+                              className="inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-1.5 text-xs font-medium text-[#737B89]"
                             >
                               <Lock className="h-3.5 w-3.5" />
                               Locked

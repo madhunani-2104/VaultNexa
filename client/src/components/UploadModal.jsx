@@ -102,20 +102,20 @@ export default function UploadModal({ open, onClose, onUploaded }) {
               className="hidden"
               onChange={(e) => handleFile(e.target.files?.[0])}
             />
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-[#07845E]">
               <UploadCloud className="h-6 w-6" />
             </div>
-            <p className="mt-3 text-sm font-medium text-[#0F172A]">
+            <p className="mt-3 text-sm font-medium text-[#171923]">
               Drag and drop your document here
             </p>
-            <p className="mt-1 text-xs text-[#64748B]">
+            <p className="mt-1 text-xs text-[#737B89]">
               PDF, PNG, JPEG, WebP, or TXT • Max 10 MB
             </p>
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={uploading}
-              className="mt-4 inline-flex items-center rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-[#4F46E5]"
+              className="mt-4 inline-flex items-center rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#171923] shadow-2xs transition-colors hover:border-[#07845E] hover:text-[#07845E]"
             >
               Browse Files
             </button>
@@ -147,24 +147,24 @@ export default function UploadModal({ open, onClose, onUploaded }) {
 
           {uploading && (
             <div className="mt-4">
-              <div className="flex items-center justify-between text-xs font-medium text-[#4F46E5]">
-                <span>Validating signature & uploading to private vault...</span>
+              <div className="flex items-center justify-between text-xs font-medium text-[#07845E]">
+                <span>Validating signature &amp; uploading to private vault...</span>
               </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-indigo-100">
-                <div className="h-full w-2/3 animate-pulse rounded-full bg-[#4F46E5]" />
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-emerald-100">
+                <div className="h-full w-2/3 animate-pulse rounded-full bg-[#07845E]" />
               </div>
             </div>
           )}
 
           {error && (
-            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-[#EF4444]">
+            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-[#DC4545]">
               {error}
             </div>
           )}
 
-          <div className="mt-5 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B]">
-              <ShieldCheck className="h-4 w-4 text-[#10B981]" />
+          <div className="mt-5 flex items-center justify-between border-t border-[#E5E7EB] pt-4">
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#737B89]">
+              <ShieldCheck className="h-4 w-4 text-[#16A36A]" />
               Zero public URLs exposed
             </span>
             <div className="flex gap-2.5">
@@ -172,14 +172,14 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                 type="button"
                 onClick={onClose}
                 disabled={uploading}
-                className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-medium text-[#171923] hover:bg-[#F8F9FB] disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={uploading || !selectedFile}
-                className="rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+                className="rounded-lg bg-[#07845E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#066B4D] disabled:opacity-50"
               >
                 {uploading ? "Uploading..." : "Upload"}
               </button>
