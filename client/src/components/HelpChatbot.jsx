@@ -1,11 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  MessageSquare,
+  MessageCircle,
   X,
   Send,
   ShieldCheck,
-  Sparkles,
   ArrowUpRight,
 } from "lucide-react";
 
@@ -34,14 +33,14 @@ const KNOWLEDGE_BASE = [
   {
     keywords: ["revoke", "revocation", "remove", "stop", "cancel", "immediate"],
     answer:
-      "Revoking access in the Share modal takes effect immediately. TrustVault re-checks active permissions in MongoDB on every view/download request, so previously used links return 403 Forbidden right away.",
+      "Revoking access in the Share dialog takes effect immediately. VaultNexa re-checks active permissions in MongoDB on every view/download request, so previously used links return 403 Forbidden right away.",
     actionLabel: "Open My Documents",
     actionPath: "/documents",
   },
   {
     keywords: ["audit", "log", "hash", "chain", "sha", "tamper", "verify", "integrity"],
     answer:
-      "TrustVault records LOGIN, LOGOUT, UPLOAD, SHARE, REVOKE, VIEW, DOWNLOAD, and DELETE in an append-only SHA-256 hash-chained ledger. Click 'Verify Hash Chain' on the Audit Trail page to cryptographically verify every sequence link.",
+      "VaultNexa records LOGIN, LOGOUT, UPLOAD, SHARE, REVOKE, VIEW, DOWNLOAD, and DELETE in an append-only SHA-256 hash-chained ledger. Click 'Verify Hash Chain' on the Audit Trail page to verify every sequence link.",
     actionLabel: "Open Audit Trail",
     actionPath: "/audit",
   },
@@ -81,7 +80,7 @@ function findReply(input) {
 
   return {
     answer:
-      "I can help with uploading documents, VIEW vs DOWNLOAD sharing, immediate access revocation, deleting files, and verifying the SHA-256 audit hash chain. Try one of the quick questions below!",
+      "I can help with uploading documents, VIEW vs DOWNLOAD sharing, immediate access revocation, deleting files, and verifying the SHA-256 audit hash chain. Select a topic below or ask a question.",
     actionLabel: null,
     actionPath: null,
   };
@@ -94,7 +93,7 @@ export default function HelpChatbot() {
     {
       id: "welcome",
       sender: "bot",
-      text: "Hi! I'm the TrustVault Security Assistant. Ask me about private uploads, VIEW/DOWNLOAD sharing, instant revocation, or audit verification.",
+      text: "Hi! Ask me about private uploads, VIEW/DOWNLOAD sharing, instant revocation, or audit verification in VaultNexa.",
     },
   ]);
   const endRef = useRef(null);
@@ -136,15 +135,17 @@ export default function HelpChatbot() {
   return (
     <div className="fixed bottom-5 right-5 z-40">
       {open ? (
-        <div className="flex h-[28rem] w-[22rem] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:w-96">
-          <div className="flex items-center justify-between bg-gradient-to-r from-[#0B1221] to-[#1E1B4B] px-4 py-3 text-white">
+        <div className="flex h-[27rem] w-[22rem] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:w-96">
+          <div className="flex items-center justify-between border-b border-slate-800 bg-[#0A1628] px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600/30 text-violet-300">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-600/25 text-violet-300">
                 <ShieldCheck className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold">TrustVault Assistant</p>
-                <p className="text-[11px] text-violet-200/80">
+                <p className="text-sm font-semibold leading-none">
+                  VaultNexa Help
+                </p>
+                <p className="mt-1 text-[11px] text-slate-400">
                   Security & Workflow Guide
                 </p>
               </div>
@@ -152,14 +153,14 @@ export default function HelpChatbot() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white"
-              aria-label="Close assistant"
+              className="rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              aria-label="Close help"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-3.5">
+          <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/80 p-3.5">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -168,10 +169,10 @@ export default function HelpChatbot() {
                 }`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-2xs ${
+                  className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${
                     msg.sender === "user"
-                      ? "rounded-br-xs bg-[#0B1221] text-white"
-                      : "rounded-bl-xs border border-slate-200 bg-white text-slate-700"
+                      ? "bg-[#0A1628] text-white"
+                      : "border border-slate-200 bg-white text-slate-700"
                   }`}
                 >
                   <p>{msg.text}</p>
@@ -182,7 +183,7 @@ export default function HelpChatbot() {
                         navigate(msg.actionPath);
                         setOpen(false);
                       }}
-                      className="mt-2 inline-flex items-center gap-1 rounded-lg bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-700 hover:bg-violet-100"
+                      className="mt-2 inline-flex items-center gap-1 rounded-md bg-violet-50 px-2 py-1 text-[11px] font-semibold text-violet-700 hover:bg-violet-100"
                     >
                       {msg.actionLabel}
                       <ArrowUpRight className="h-3 w-3" />
@@ -201,7 +202,7 @@ export default function HelpChatbot() {
                   key={prompt}
                   type="button"
                   onClick={() => sendQuestion(prompt)}
-                  className="rounded-full border border-violet-200 bg-violet-50/70 px-2.5 py-0.5 text-[11px] font-medium text-violet-800 hover:bg-violet-100"
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800"
                 >
                   {prompt}
                 </button>
@@ -219,13 +220,13 @@ export default function HelpChatbot() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about sharing, revocation, audit..."
-                className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
+                placeholder="Ask a question..."
+                className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-violet-600 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!input.trim()}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-700 text-white hover:bg-violet-800 disabled:opacity-40"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0A1628] text-white hover:bg-violet-700 disabled:opacity-40"
                 aria-label="Send question"
               >
                 <Send className="h-3.5 w-3.5" />
@@ -237,11 +238,10 @@ export default function HelpChatbot() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0B1221] to-violet-700 px-4 py-3 text-xs font-semibold text-white shadow-xl shadow-violet-950/30 transition-transform hover:scale-105"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#0A1628] px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg transition-colors hover:bg-[#132238]"
         >
-          <Sparkles className="h-4 w-4 text-violet-200" />
-          <span>Help Assistant</span>
-          <MessageSquare className="h-4 w-4" />
+          <MessageCircle className="h-4 w-4 text-violet-300" />
+          <span>Help</span>
         </button>
       )}
     </div>

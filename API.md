@@ -1,4 +1,4 @@
-# TrustVault API Documentation
+# VaultNexa API Documentation
 
 All endpoints are rooted under `/api`. Authentication uses `httpOnly`, `SameSite=Lax` session cookies (`tv.sid`) backed by MongoDB (`sessions` collection).
 
@@ -10,7 +10,7 @@ All endpoints are rooted under `/api`. Authentication uses `httpOnly`, `SameSite
   ```json
   {
     "status": "ok",
-    "service": "TrustVault API",
+    "service": "VaultNexa API",
     "database": "connected",
     "timestamp": "2026-12-09T10:00:00.000Z"
   }
@@ -21,7 +21,7 @@ All endpoints are rooted under `/api`. Authentication uses `httpOnly`, `SameSite
 ### `POST /api/auth/register`
 - **Auth**: Public (rate-limited)
 - **Body**: `{ "name": "Alice", "email": "alice@example.com", "password": "Password123" }`
-- **Validation**: `name` 2–100 chars, valid `email`, `password` 8–128 chars containing letters and digits.
+- **Validation**: `name` 2â€“100 chars, valid `email`, `password` 8â€“128 chars containing letters and digits.
 - **Responses**: `201` `{ user }`, `400` validation error, `409` duplicate email.
 
 ### `POST /api/auth/login`

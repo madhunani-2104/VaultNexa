@@ -27,7 +27,7 @@ function getSupabaseClient() {
 }
 
 function getBucketName() {
-  return process.env.SUPABASE_BUCKET || "trustvault-private";
+  return process.env.SUPABASE_BUCKET || "vaultnexa-private";
 }
 
 function assertStorageConfigured() {

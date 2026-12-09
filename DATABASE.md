@@ -1,13 +1,13 @@
-# TrustVault Database Schemas & Indexes
+# VaultNexa Database Schemas & Indexes
 
-TrustVault uses MongoDB Atlas M0 with Mongoose schemas and multi-document ACID transactions.
+VaultNexa uses MongoDB Atlas M0 with Mongoose schemas and multi-document ACID transactions.
 
 ## Collections
 
 ### 1. `users` (`server/models/User.js`)
 | Field | Type | Constraints |
 |---|---|---|
-| `name` | String | Required, trimmed, 2–100 chars |
+| `name` | String | Required, trimmed, 2â€“100 chars |
 | `email` | String | Required, unique, lowercase, trimmed, max 254 chars |
 | `passwordHash` | String | Required, `select: false` (bcrypt cost 12) |
 | `role` | String | Enum `["user", "admin"]`, default `"user"`, immutable |
@@ -42,8 +42,8 @@ TrustVault uses MongoDB Atlas M0 with Mongoose schemas and multi-document ACID t
 | `createdAt` | Date | Auto-generated |
 
 **Indexes:**
-- `{ documentId: 1, sharedWith: 1 }` (`unique: true`, `partialFilterExpression: { revokedAt: null }`) — prevents duplicate active shares while preserving historical revoked share records.
-- `{ sharedWith: 1, revokedAt: 1, createdAt: -1 }` — optimizes `Shared With Me` queries.
+- `{ documentId: 1, sharedWith: 1 }` (`unique: true`, `partialFilterExpression: { revokedAt: null }`) â€” prevents duplicate active shares while preserving historical revoked share records.
+- `{ sharedWith: 1, revokedAt: 1, createdAt: -1 }` â€” optimizes `Shared With Me` queries.
 - `{ revokedAt: 1 }`, `{ documentId: 1 }`, `{ ownerId: 1 }`.
 
 ### 4. `auditlogs` (`server/models/AuditLog.js`)

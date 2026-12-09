@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Lock, ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { Lock, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import { extractErrorMessage } from "../lib/api";
 import { useToast } from "../context/useToast";
@@ -21,7 +21,7 @@ export default function LoginPage() {
     setError("");
     try {
       await login({ email, password });
-      toast.success("Welcome back to TrustVault");
+      toast.success("Welcome back to VaultNexa");
       navigate("/");
     } catch (err) {
       setError(extractErrorMessage(err, "Sign in failed"));
@@ -31,22 +31,21 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0B1221]">
-      <div className="hidden w-1/2 flex-col justify-between p-12 text-white lg:flex">
+    <div className="flex min-h-screen bg-[#0A1628]">
+      <div className="hidden w-1/2 flex-col justify-between border-r border-slate-800 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] p-12 text-white lg:flex">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600">
-            <Lock className="h-5 w-5" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-600">
+            <Lock className="h-4 w-4" />
           </div>
-          <span className="text-xl font-bold tracking-tight">TrustVault</span>
+          <span className="text-lg font-bold tracking-tight">VaultNexa</span>
         </div>
 
         <div className="max-w-md">
-          <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/40 bg-violet-600/15 px-3 py-1 text-xs font-semibold text-violet-300">
-            <ShieldCheck className="h-4 w-4" />
-            Zero-Trust Document Exchange
-          </span>
-          <h1 className="mt-5 text-4xl font-bold leading-tight">
-            Share sensitive documents without losing control.
+          <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">
+            Private Document Exchange
+          </p>
+          <h1 className="mt-3 text-3xl font-bold leading-snug tracking-tight">
+            Controlled file sharing with verifiable auditability.
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-slate-300">
             Every view and download is authorized on the server in real time,
@@ -56,17 +55,17 @@ export default function LoginPage() {
         </div>
 
         <p className="text-xs text-slate-500">
-          TrustVault • Secure Document Sharing Platform
+          VaultNexa • Secure Document Sharing
         </p>
       </div>
 
       <div className="flex flex-1 items-center justify-center bg-slate-50 p-6">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xl">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-xs">
           <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B1221] text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0A1628] text-white">
               <Lock className="h-4 w-4 text-violet-400" />
             </div>
-            <span className="text-lg font-bold text-slate-900">TrustVault</span>
+            <span className="text-lg font-bold text-slate-900">VaultNexa</span>
           </div>
 
           <h2 className="text-2xl font-bold text-slate-900">Sign in</h2>
@@ -133,7 +132,7 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-6 text-center text-sm text-slate-600">
-            New to TrustVault?{" "}
+            New to VaultNexa?{" "}
             <Link
               to="/register"
               className="font-semibold text-violet-700 hover:text-violet-800"

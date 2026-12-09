@@ -1,5 +1,5 @@
 /**
- * Live Security Gate Verification Script for TrustVault
+ * Live Security Gate Verification Script for VaultNexa
  * Usage: node server/scripts/verifyLive.js https://your-app.onrender.com
  */
 

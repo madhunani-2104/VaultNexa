@@ -12,7 +12,7 @@ async function startServer() {
   const app = createApp({ mongoClient: connection.getClient() });
 
   const server = app.listen(PORT, () => {
-    console.log(`TrustVault server listening on port ${PORT}`);
+    console.log(`VaultNexa server listening on port ${PORT}`);
   });
 
   const shutdown = async (signal) => {
@@ -29,7 +29,7 @@ async function startServer() {
 
 if (require.main === module) {
   startServer().catch((error) => {
-    console.error("Failed to start TrustVault:", error.message);
+    console.error("Failed to start VaultNexa:", error.message);
     process.exit(1);
   });
 }

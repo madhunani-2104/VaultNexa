@@ -58,7 +58,7 @@ function createApp(options = {}) {
     options.sessionSecret ||
     process.env.SESSION_SECRET ||
     (process.env.NODE_ENV === "test"
-      ? "trustvault-test-session-secret-only"
+      ? "vaultnexa-test-session-secret-only"
       : null);
 
   if (!sessionSecret) {
@@ -105,7 +105,7 @@ function createApp(options = {}) {
     const dbReady = mongoose.connection.readyState === 1;
     res.status(dbReady ? 200 : 503).json({
       status: dbReady ? "ok" : "degraded",
-      service: "TrustVault API",
+      service: "VaultNexa API",
       database: mongoose.STATES[mongoose.connection.readyState] || "unknown",
       timestamp: new Date().toISOString(),
     });

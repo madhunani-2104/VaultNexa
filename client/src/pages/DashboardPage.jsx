@@ -93,38 +93,32 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B1221] via-[#131C35] to-[#2E1065] p-6 text-white shadow-lg sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="max-w-xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/30 bg-violet-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-violet-200">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Zero-Trust Document Vault
-            </span>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              Security Dashboard
-            </h1>
-            <p className="mt-1.5 text-sm text-slate-300">
-              Manage private files, enforce VIEW or DOWNLOAD permissions, and
-              audit every access in real time.
-            </p>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            Overview
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Private vault summary, active sharing policies, and audit ledger
+            status.
+          </p>
+        </div>
 
-          <div className="flex flex-wrap gap-2.5">
-            <Link
-              to="/documents"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs hover:bg-white/15"
-            >
-              My Documents
-            </Link>
-            <button
-              type="button"
-              onClick={() => setUploadOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-950/40 hover:bg-violet-500"
-            >
-              <UploadCloud className="h-4 w-4" />
-              Upload Document
-            </button>
-          </div>
+        <div className="flex items-center gap-2.5">
+          <Link
+            to="/documents"
+            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            My Documents
+          </Link>
+          <button
+            type="button"
+            onClick={() => setUploadOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700"
+          >
+            <UploadCloud className="h-4 w-4" />
+            Upload File
+          </button>
         </div>
       </div>
 

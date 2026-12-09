@@ -16,7 +16,7 @@ const SAMPLE_PDF = Buffer.from(
   "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<<>>\n%%EOF",
 );
 
-describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
+describe("VaultNexa Mandatory Security Gates (G1-G5)", () => {
   let app;
 
   beforeAll(async () => {
@@ -76,11 +76,11 @@ describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
   test("G1: Unauthorized document viewing and downloading are blocked (401 & 403)", async () => {
     const { agent: ownerAgent } = await registerAndAgent(
       "Owner Alice",
-      "alice@trustvault.test",
+      "alice@vaultnexa.test",
     );
     const { agent: strangerAgent } = await registerAndAgent(
       "Stranger Eve",
-      "eve@trustvault.test",
+      "eve@vaultnexa.test",
     );
 
     const doc = await uploadSamplePdf(ownerAgent);
@@ -117,15 +117,15 @@ describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
   test("G3: VIEW permission allows viewing but denies downloading; DOWNLOAD permission allows both", async () => {
     const { agent: ownerAgent } = await registerAndAgent(
       "Owner Alice",
-      "alice@trustvault.test",
+      "alice@vaultnexa.test",
     );
     const { agent: viewerAgent } = await registerAndAgent(
       "Viewer Bob",
-      "bob@trustvault.test",
+      "bob@vaultnexa.test",
     );
     const { agent: downloaderAgent } = await registerAndAgent(
       "Downloader Carol",
-      "carol@trustvault.test",
+      "carol@vaultnexa.test",
     );
 
     const doc = await uploadSamplePdf(ownerAgent);
@@ -133,12 +133,12 @@ describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
     // Share with Bob (VIEW) and Carol (DOWNLOAD)
     const shareBob = await ownerAgent
       .post(`/api/documents/${doc.id}/shares`)
-      .send({ recipientEmail: "bob@trustvault.test", permission: "VIEW" });
+      .send({ recipientEmail: "bob@vaultnexa.test", permission: "VIEW" });
     expect(shareBob.status).toBe(201);
 
     const shareCarol = await ownerAgent
       .post(`/api/documents/${doc.id}/shares`)
-      .send({ recipientEmail: "carol@trustvault.test", permission: "DOWNLOAD" });
+      .send({ recipientEmail: "carol@vaultnexa.test", permission: "DOWNLOAD" });
     expect(shareCarol.status).toBe(201);
 
     // Bob can view
@@ -174,17 +174,17 @@ describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
   test("G2: Revocation takes effect immediately on previously used document references", async () => {
     const { agent: ownerAgent } = await registerAndAgent(
       "Owner Alice",
-      "alice@trustvault.test",
+      "alice@vaultnexa.test",
     );
     const { agent: recipientAgent } = await registerAndAgent(
       "Recipient Bob",
-      "bob@trustvault.test",
+      "bob@vaultnexa.test",
     );
 
     const doc = await uploadSamplePdf(ownerAgent);
     const shareRes = await ownerAgent
       .post(`/api/documents/${doc.id}/shares`)
-      .send({ recipientEmail: "bob@trustvault.test", permission: "DOWNLOAD" });
+      .send({ recipientEmail: "bob@vaultnexa.test", permission: "DOWNLOAD" });
     expect(shareRes.status).toBe(201);
     const shareId = shareRes.body.share.id;
 
@@ -216,18 +216,18 @@ describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
   test("G4: Owner-only share, revoke, and delete controls", async () => {
     const { agent: ownerAgent } = await registerAndAgent(
       "Owner Alice",
-      "alice@trustvault.test",
+      "alice@vaultnexa.test",
     );
     const { agent: recipientAgent } = await registerAndAgent(
       "Recipient Bob",
-      "bob@trustvault.test",
+      "bob@vaultnexa.test",
     );
-    await registerAndAgent("Third Party Eve", "eve@trustvault.test");
+    await registerAndAgent("Third Party Eve", "eve@vaultnexa.test");
 
     const doc = await uploadSamplePdf(ownerAgent);
     const shareRes = await ownerAgent
       .post(`/api/documents/${doc.id}/shares`)
-      .send({ recipientEmail: "bob@trustvault.test", permission: "DOWNLOAD" });
+      .send({ recipientEmail: "bob@vaultnexa.test", permission: "DOWNLOAD" });
     const shareId = shareRes.body.share.id;
 
     // Recipient cannot view share list, re-share, revoke, or delete
@@ -238,7 +238,7 @@ describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
 
     const shareAttempt = await recipientAgent
       .post(`/api/documents/${doc.id}/shares`)
-      .send({ recipientEmail: "eve@trustvault.test", permission: "VIEW" });
+      .send({ recipientEmail: "eve@vaultnexa.test", permission: "VIEW" });
     expect(shareAttempt.status).toBe(403);
 
     const revokeAttempt = await recipientAgent.delete(
@@ -263,12 +263,12 @@ describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
     const agent = request.agent(app);
     await agent.post("/api/auth/register").send({
       name: "Alice",
-      email: "alice@trustvault.test",
+      email: "alice@vaultnexa.test",
       password: "Password123",
     });
 
     const loginRes = await agent.post("/api/auth/login").send({
-      email: "alice@trustvault.test",
+      email: "alice@vaultnexa.test",
       password: "Password123",
     });
     expect(loginRes.status).toBe(200);
@@ -299,28 +299,28 @@ describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
   test("G5: Audit trail logs all 8 actions once per success, maintains SHA-256 chain, and detects tampering", async () => {
     const { agent: ownerAgent } = await registerAndAgent(
       "Owner Alice",
-      "alice@trustvault.test",
+      "alice@vaultnexa.test",
     );
     const { agent: bobAgent } = await registerAndAgent(
       "Bob",
-      "bob@trustvault.test",
+      "bob@vaultnexa.test",
     );
 
     // 1. LOGIN
     await ownerAgent
       .post("/api/auth/login")
-      .send({ email: "alice@trustvault.test", password: "Password123" });
+      .send({ email: "alice@vaultnexa.test", password: "Password123" });
     // Failed login must produce 0 audit entries
     await request(app)
       .post("/api/auth/login")
-      .send({ email: "alice@trustvault.test", password: "WrongPassword9" });
+      .send({ email: "alice@vaultnexa.test", password: "WrongPassword9" });
 
     // 2. UPLOAD
     const doc = await uploadSamplePdf(ownerAgent);
     // 3. SHARE
     const shareRes = await ownerAgent
       .post(`/api/documents/${doc.id}/shares`)
-      .send({ recipientEmail: "bob@trustvault.test", permission: "DOWNLOAD" });
+      .send({ recipientEmail: "bob@vaultnexa.test", permission: "DOWNLOAD" });
     const shareId = shareRes.body.share.id;
     // 4. VIEW
     await bobAgent.get(`/api/documents/${doc.id}/view`);
@@ -371,11 +371,11 @@ describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
   test("G5 concurrency: Concurrent share and revoke requests preserve unique sequences and valid hash chain", async () => {
     const { agent: ownerAgent } = await registerAndAgent(
       "Owner Alice",
-      "alice@trustvault.test",
+      "alice@vaultnexa.test",
     );
-    await registerAndAgent("Bob", "bob@trustvault.test");
-    await registerAndAgent("Carol", "carol@trustvault.test");
-    await registerAndAgent("Dave", "dave@trustvault.test");
+    await registerAndAgent("Bob", "bob@vaultnexa.test");
+    await registerAndAgent("Carol", "carol@vaultnexa.test");
+    await registerAndAgent("Dave", "dave@vaultnexa.test");
 
     const doc = await uploadSamplePdf(ownerAgent);
 
@@ -383,16 +383,16 @@ describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
     const shareResults = await Promise.all([
       ownerAgent
         .post(`/api/documents/${doc.id}/shares`)
-        .send({ recipientEmail: "bob@trustvault.test", permission: "VIEW" }),
+        .send({ recipientEmail: "bob@vaultnexa.test", permission: "VIEW" }),
       ownerAgent
         .post(`/api/documents/${doc.id}/shares`)
-        .send({ recipientEmail: "bob@trustvault.test", permission: "VIEW" }),
+        .send({ recipientEmail: "bob@vaultnexa.test", permission: "VIEW" }),
       ownerAgent
         .post(`/api/documents/${doc.id}/shares`)
-        .send({ recipientEmail: "carol@trustvault.test", permission: "DOWNLOAD" }),
+        .send({ recipientEmail: "carol@vaultnexa.test", permission: "DOWNLOAD" }),
       ownerAgent
         .post(`/api/documents/${doc.id}/shares`)
-        .send({ recipientEmail: "dave@trustvault.test", permission: "VIEW" }),
+        .send({ recipientEmail: "dave@vaultnexa.test", permission: "VIEW" }),
     ]);
 
     const createdShares = shareResults.filter((r) => r.status === 201);
@@ -402,10 +402,10 @@ describe("TrustVault Mandatory Security Gates (G1-G5)", () => {
 
     // Concurrent revokes on Bob's share + Carol/Dave
     const bobShareId = createdShares.find(
-      (r) => r.body.share.recipient.email === "bob@trustvault.test",
+      (r) => r.body.share.recipient.email === "bob@vaultnexa.test",
     ).body.share.id;
     const carolShareId = createdShares.find(
-      (r) => r.body.share.recipient.email === "carol@trustvault.test",
+      (r) => r.body.share.recipient.email === "carol@vaultnexa.test",
     ).body.share.id;
 
     const revokeResults = await Promise.all([

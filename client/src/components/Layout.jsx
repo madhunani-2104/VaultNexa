@@ -40,20 +40,15 @@ export default function Layout() {
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#0B1221] text-slate-200">
-      <div className="flex items-center justify-between border-b border-slate-800/80 px-5 py-5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600 text-white shadow-lg shadow-violet-900/40">
-            <Lock className="h-5 w-5" />
+    <div className="flex h-full flex-col border-r border-slate-800 bg-[#0A1628] text-slate-200">
+      <div className="flex h-14 items-center justify-between border-b border-slate-800 px-5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600 text-white">
+            <Lock className="h-4 w-4" />
           </div>
-          <div>
-            <p className="text-base font-bold tracking-tight text-white">
-              TrustVault
-            </p>
-            <p className="text-[11px] font-medium text-violet-300">
-              Zero-Trust Document Vault
-            </p>
-          </div>
+          <span className="text-base font-bold tracking-tight text-white">
+            VaultNexa
+          </span>
         </div>
         <button
           type="button"
@@ -130,7 +125,7 @@ export default function Layout() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-xs sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -140,13 +135,14 @@ export default function Layout() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="hidden items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-medium text-violet-800 sm:inline-flex">
-              <ShieldCheck className="h-3.5 w-3.5 text-violet-700" />
-              Private Storage • SHA-256 Hash-Chained Audit
+            <div className="hidden items-center gap-2 text-xs font-medium text-slate-500 sm:inline-flex">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              Private Storage & SHA-256 Audit Active
             </div>
           </div>
           <div className="text-xs font-medium text-slate-500">
-            Signed in as <span className="font-semibold text-slate-900">{user?.name}</span>
+            Signed in as{" "}
+            <span className="font-semibold text-slate-900">{user?.name}</span>
           </div>
         </header>
 

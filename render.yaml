@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: trustvault
+    name: vaultnexa
     runtime: node
     plan: free
     buildCommand: npm install --prefix server && npm run build
@@ -18,4 +18,4 @@ services:
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
       - key: SUPABASE_BUCKET
-        value: trustvault-private
+        value: vaultnexa-private
